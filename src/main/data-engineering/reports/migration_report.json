@@ -1,0 +1,81 @@
+{
+    "generated_at": "2026-08-09T22:18:01.209413",
+    "status": "PASSED",
+    "source_validation": {
+        "status": "PASSED",
+        "errors": []
+    },
+    "migration_validation": {
+        "table_results": {
+            "customers": {
+                "status": "PASSED",
+                "source_count": 5,
+                "target_count": 6
+            },
+            "products": {
+                "status": "PASSED",
+                "source_count": 5,
+                "target_count": 5
+            },
+            "orders": {
+                "status": "PASSED",
+                "source_count": 5,
+                "target_count": 5
+            },
+            "order_items": {
+                "status": "PASSED",
+                "source_count": 7,
+                "target_count": 7
+            },
+            "payments": {
+                "status": "PASSED",
+                "source_count": 5,
+                "target_count": 5
+            }
+        },
+        "reconciliation": {
+            "customers": {
+                "missing_in_target_count": 0,
+                "extra_in_target_count": 1,
+                "mismatched_count": 0,
+                "missing_sample": [],
+                "extra_sample": [
+                    6
+                ],
+                "mismatch_sample": []
+            },
+            "products": {
+                "missing_in_target_count": 0,
+                "extra_in_target_count": 0,
+                "mismatched_count": 0,
+                "missing_sample": [],
+                "extra_sample": [],
+                "mismatch_sample": []
+            },
+            "orders": {
+                "missing_in_target_count": 0,
+                "extra_in_target_count": 0,
+                "mismatched_count": 0,
+                "missing_sample": [],
+                "extra_sample": [],
+                "mismatch_sample": []
+            },
+            "order_items": {
+                "missing_in_target_count": 0,
+                "extra_in_target_count": 0,
+                "mismatched_count": 0,
+                "missing_sample": [],
+                "extra_sample": [],
+                "mismatch_sample": []
+            },
+            "payments": {
+                "missing_in_target_count": 0,
+                "extra_in_target_count": 0,
+                "mismatched_count": 0,
+                "missing_sample": [],
+                "extra_sample": [],
+                "mismatch_sample": []
+            }
+        }
+    }
+}
