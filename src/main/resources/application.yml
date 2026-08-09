@@ -14,6 +14,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          time_zone: Asia/Kolkata
 
   flyway:
     enabled: true
@@ -32,3 +34,18 @@ logging:
   level:
     org.flywaydb: DEBUG
     org.springframework.boot.autoconfigure.flyway: DEBUG
+
+dataguard:
+  migration:
+    python-executable: "E:/dataguard-ai/.venv/Scripts/python.exe"
+    working-directory: "E:/dataguard-ai/src/main/data-engineering"
+    module: "migration.migration_runner"
+    report-path: "E:/dataguard-ai/src/main/data-engineering/reports/migration_report.json"
+
+    mysql:
+      host: "localhost"
+      port: "3307"
+      database: "dataguard_legacy"
+      user: "root"
+      password: "root"
+
