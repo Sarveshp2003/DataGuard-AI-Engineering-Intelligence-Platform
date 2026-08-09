@@ -6,9 +6,9 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB:
-      POSTGRES_USER:
-      POSTGRES_PASSWORD: pass@123
+      POSTGRES_DB: dataguard
+      POSTGRES_USER: dataguard
+      POSTGRES_PASSWORD: <your-password>
 
     ports:
       - "5432:5432"

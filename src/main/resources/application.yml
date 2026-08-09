@@ -5,7 +5,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/dataguard}
     username: ${DB_USERNAME:dataguard}
-    password: ${DB_PASSWORD:dataguard}
+    password: ${DB_PASSWORD:dataguard123}
 
   jpa:
     hibernate:
@@ -27,3 +27,8 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+logging:
+  level:
+    org.flywaydb: DEBUG
+    org.springframework.boot.autoconfigure.flyway: DEBUG
