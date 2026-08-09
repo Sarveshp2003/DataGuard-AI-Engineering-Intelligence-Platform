@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: dataguard-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dataguard}
+    username: ${DB_USERNAME:dataguard}
+    password: ${DB_PASSWORD:dataguard}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
