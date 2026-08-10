@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: customer_order_summary
+    description: "Customer-level order performance summary."
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: total_orders
+        tests:
+          - not_null
+      - name: total_order_value
+        tests:
+          - not_null
+
+  - name: order_payment_summary
+    description: "Order-level payment and fulfillment summary."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+
+  - name: product_sales_summary
+    description: "Product-level sales and inventory summary."
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        tests:
+          - not_null

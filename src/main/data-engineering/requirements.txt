@@ -2,3 +2,6 @@ mysql-connector-python
 psycopg[binary]
 pandas
 pytest
+minio
+psycopg2-binary
+dbt-postgres

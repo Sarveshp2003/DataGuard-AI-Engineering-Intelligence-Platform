@@ -1,0 +1,43 @@
+version: 2
+
+models:
+
+  - name: customers
+    description: "Customer data from the validated staging layer."
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique
+
+  - name: products
+    description: "Product data from the validated staging layer."
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique
+
+  - name: orders
+    description: "Order data from the validated staging layer."
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique
+
+  - name: order_items
+    description: "Order item data from the validated staging layer."
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique
+
+  - name: payments
+    description: "Payment data from the validated staging layer."
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique

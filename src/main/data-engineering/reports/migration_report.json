@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-08-09T22:18:01.209413",
+    "generated_at": "2026-08-10T10:21:18.491072",
     "status": "PASSED",
     "source_validation": {
         "status": "PASSED",
@@ -10,7 +10,7 @@
             "customers": {
                 "status": "PASSED",
                 "source_count": 5,
-                "target_count": 6
+                "target_count": 7
             },
             "products": {
                 "status": "PASSED",
@@ -36,11 +36,12 @@
         "reconciliation": {
             "customers": {
                 "missing_in_target_count": 0,
-                "extra_in_target_count": 1,
+                "extra_in_target_count": 2,
                 "mismatched_count": 0,
                 "missing_sample": [],
                 "extra_sample": [
-                    6
+                    6,
+                    7
                 ],
                 "mismatch_sample": []
             },
