@@ -54,7 +54,41 @@
         timeout: 5s
         retries: 10
 
+    minio:
+      image: minio/minio
+      container_name: dataguard-minio
+      ports:
+        - "9000:9000"
+        - "9001:9001"
+      environment:
+        MINIO_ROOT_USER: admin
+        MINIO_ROOT_PASSWORD: dataguardadmin
+      command: server /data --console-address ":9001"
+      volumes:
+        - minio_data:/data
+
+    metabase:
+      image: metabase/metabase:latest
+      container_name: dataguard-metabase
+      restart: unless-stopped
+
+      ports:
+        - "3000:3000"
+
+      environment:
+        MB_DB_TYPE: postgres
+        MB_DB_DBNAME: dataguard
+        MB_DB_PORT: 5432
+        MB_DB_USER: dataguard
+        MB_DB_PASS: dataguard123
+        MB_DB_HOST: postgres
+
+      depends_on:
+        postgres:
+          condition: service_healthy
 
   volumes:
     dataguard-postgres-data:
     dataguard-mysql-data:
+    minio_data:
+
