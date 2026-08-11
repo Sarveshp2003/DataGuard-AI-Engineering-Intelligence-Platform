@@ -28,5 +28,14 @@ def main():
     if rc != 0:
         raise SystemExit(rc)
 
+    # Copy run_results.json back to the original DBT project target directory so downstream tools can read it
+    src_results = Path(proj_dir) / "target" / "run_results.json"
+    dst_results = DBT_DIR / "target" / "run_results.json"
+    try:
+        dst_results.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.check_call(["cp", "-f", str(src_results), str(dst_results)])
+    except Exception:
+        pass
+
 if __name__ == "__main__":
     main()
