@@ -47,13 +47,21 @@ DB_PASSWORD = os.getenv("DATAGUARD_DB_PASSWORD", "dataguard123")
 
 
 def load_results():
-    if not DBT_RESULTS.exists():
-        raise FileNotFoundError(
-            f"dbt run_results.json not found: {DBT_RESULTS}"
-        )
+    # Try the canonical path first, then fallback to known alternate locations
+    candidates = [
+        DBT_RESULTS,
+        Path('/opt/airflow/dags') / 'dbt' / 'dataguard' / 'target' / 'run_results.json',
+        Path('/opt/project') / 'src' / 'main' / 'data-engineering' / 'dbt' / 'dataguard' / 'target' / 'run_results.json',
+    ]
 
-    with DBT_RESULTS.open("r", encoding="utf-8") as file:
-        return json.load(file)
+    for path in candidates:
+        if path and path.exists():
+            with path.open('r', encoding='utf-8') as file:
+                return json.load(file)
+
+    raise FileNotFoundError(
+        f"dbt run_results.json not found in candidates: {candidates}"
+    )
 
 
 def extract_failures(data):
