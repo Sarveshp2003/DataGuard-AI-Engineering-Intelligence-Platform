@@ -66,6 +66,11 @@
       command: server /data --console-address ":9001"
       volumes:
         - minio_data:/data
+      healthcheck:
+        test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/ready || exit 1"]
+        interval: 5s
+        timeout: 5s
+        retries: 12
 
     metabase:
       image: metabase/metabase:latest
