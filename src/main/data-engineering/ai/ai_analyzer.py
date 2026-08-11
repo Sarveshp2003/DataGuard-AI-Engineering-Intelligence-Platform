@@ -28,7 +28,8 @@ DBT_RESULTS = (
     / "run_results.json"
 )
 
-AI_REPORT = (
+# Prefer project reports path when writable, otherwise use /tmp
+_candidate_report = (
     PROJECT_ROOT
     / "src"
     / "main"
@@ -37,6 +38,10 @@ AI_REPORT = (
     / "ai"
     / "latest_dq_analysis.md"
 )
+if _candidate_report.parent.exists() and os.access(str(_candidate_report.parent), os.W_OK):
+    AI_REPORT = _candidate_report
+else:
+    AI_REPORT = Path(os.getenv("DATAGUARD_AI_REPORT", "/tmp/latest_dq_analysis.md"))
 
 
 DB_HOST = os.getenv("DATAGUARD_DB_HOST", "localhost")
