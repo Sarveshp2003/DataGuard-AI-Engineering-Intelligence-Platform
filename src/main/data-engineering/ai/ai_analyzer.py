@@ -4,7 +4,7 @@ from pathlib import Path
 
 import psycopg
 
-from ollama_client import ask_ollama
+from .ollama_client import ask_ollama
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
