@@ -1,0 +1,84 @@
+name: DataGuard Airflow Smoke Test
+
+on:
+  push:
+    branches: [ main, develop ]
+
+jobs:
+  airflow-smoke:
+    runs-on: ubuntu-latest
+    services:
+      docker:
+        image: docker:24-dind
+        privileged: true
+        options: >-
+          --privileged
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Airflow image (baked dbt)
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: Dockerfile.airflow
+          push: false
+          tags: |
+            dataguard-ai-airflow:latest
+            dataguard-ai-airflow:ci-${{ github.run_id }}
+          load: true
+
+      - name: Write CI env file
+        env:
+          AIRFLOW_FERNET_KEY: ${{ secrets.AIRFLOW_FERNET_KEY }}
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          MINIO_ROOT_USER: ${{ secrets.MINIO_ROOT_USER }}
+          MINIO_ROOT_PASSWORD: ${{ secrets.MINIO_ROOT_PASSWORD }}
+        run: |
+          cat > .env.ci <<EOF
+          AIRFLOW__CORE__FERNET_KEY=${AIRFLOW_FERNET_KEY}
+          MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+          POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+          MINIO_ROOT_USER=${MINIO_ROOT_USER}
+          MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+          AIRFLOW__API__AUTH_BACKENDS=airflow.api.auth.backend.basic_auth
+          AIRFLOW__WEBSERVER__RBAC=True
+          EOF
+
+      - name: Start Airflow (smoke)
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.override.yml --env-file .env.ci up -d --no-build airflow
+
+      - name: Wait for Airflow
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sS http://localhost:8080/health | grep -q '"metadatabase"'; then
+              echo "Airflow healthy"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Airflow did not become healthy"; exit 1
+
+      - name: Trigger customer pipeline DAG (CLI)
+        run: |
+          set -eux
+          docker compose -f docker-compose.yml -f docker-compose.override.yml exec -T airflow \
+            airflow dags trigger customer_data_pipeline --conf '{}' --run-id ci-${{ github.run_id }}
+
+      - name: Wait for DAG completion (logs scan)
+        run: |
+          for i in $(seq 1 30); do
+            docker compose -f docker-compose.yml -f docker-compose.override.yml logs --no-color airflow | tail -n 500 > /tmp/airflow_logs.txt || true
+            if grep -q "Completed successfully" /tmp/airflow_logs.txt; then
+              echo "Detected successful run"; exit 0
+            fi
+            if grep -q "ERROR" /tmp/airflow_logs.txt; then
+              echo "Detected ERROR in logs"; cat /tmp/airflow_logs.txt; exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for DAG to complete"; cat /tmp/airflow_logs.txt; exit 1
