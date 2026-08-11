@@ -2,80 +2,123 @@
 
 **AI-Powered Data Quality, API Automation, Data Migration & Engineering Intelligence Platform**
 
-A locally hosted engineering platform where a Spring Boot backend, an automated test suite, a data pipeline, and a database migration all feed into one AI assistant that explains what broke and why.
+An integrated engineering platform that combines a Spring Boot REST API, automated test suite, data pipeline, and database migration with an AI-powered analytics layer. The system provides root-cause analysis and actionable insights into data quality failures and pipeline execution.
 
----
+## Platform Overview
 
-## Why this is different
+DataGuard AI is an end-to-end data engineering and analytics platform designed to address real-world challenges in data quality, validation, and intelligent monitoring. Unlike isolated proof-of-concept implementations, DataGuard AI presents a fully integrated system where data flows through multiple processing stages, each producing validation results and operational logs that feed into an AI-driven analysis engine.
 
-Most portfolio projects pick one lane: a CRUD API, a data pipeline, or a chatbot wrapped around an LLM, built in isolation with no real system behind it to reason about.
+The platform captures actual pipeline execution data, validates data quality constraints, and leverages a locally hosted LLM (Large Language Model) to generate accurate root-cause analyses based on real evidence rather than simulated scenarios. This approach reflects the complexity and requirements of production data engineering environments.
 
-DataGuard AI is built the other way around. It's one connected system — APIs that produce data, a pipeline that validates and moves that data, a migration between two real databases, and automated tests across all of it — and the AI sits on top as a genuine consumer of that system, not the whole point of it. When the AI explains a pipeline failure, it's reading actual logs and actual validation results from actual runs, not a canned demo.
+## Capabilities
 
-The result is closer to what engineering teams actually deal with: distributed data flow, real sources of failure, and code that has to keep working as it changes.
+The platform provides the following core capabilities:
 
-## What it does
+- REST API Implementation: Spring Boot service exposing customer, product, and order data endpoints
+- API Validation: Comprehensive automated test coverage using Karate framework, including positive, negative, and boundary test cases
+- Data Pipeline: Multi-stage Airflow orchestration covering ingestion, validation, transformation, and loading operations
+- Data Transformation: dbt-based transformation layer with analytics models and data quality tests
+- Database Migration: Validated data migration from MySQL to PostgreSQL with reconciliation reporting
+- Business Analytics: Metabase integration for dashboard and metric visualization
+- Intelligent Analysis: Local LLM integration with Retrieval-Augmented Generation (RAG) over operational logs, schemas, and reports for root-cause analysis
 
-- Serves customer, product, and order data through a Spring Boot REST API
-- Validates that API automatically with Karate — positive, negative, and boundary cases
-- Runs data through an Airflow pipeline: ingest, validate, transform, load, model with dbt
-- Migrates data from MySQL to PostgreSQL and verifies the migration held up
-- Surfaces business and platform metrics in Metabase
-- Uses RAG over logs, schemas, and reports so a local LLM can explain failures, generate test cases, and answer plain-language questions about the data
+## Technology Stack
 
-## Stack
+- **Backend**: Java, Spring Boot
+- **Data Processing**: Python, Apache Airflow, dbt
+- **Databases**: PostgreSQL, MySQL
+- **Object Storage**: MinIO
+- **API Testing**: Karate
+- **Analytics**: LangChain, FAISS
+- **Infrastructure**: Docker, GitHub Actions
 
-Java · Spring Boot · Python · PostgreSQL · MySQL · Airflow · dbt · MinIO · Karate · LangChain · FAISS · Docker · GitHub Actions
-
-## Architecture
+## System Architecture
 
 ```
-APIs / Pipeline / Migration  ->  Logs, Reports, Schemas  ->  RAG + Local LLM  ->  Root-cause answers
+Data Sources -> Ingestion -> Validation -> Transformation -> Analytics -> Reporting
+                                                                  |
+                                                                  v
+                                                        Operational Logs & Reports
+                                                                  |
+                                                                  v
+                                                        RAG Index + Vector Store
+                                                                  |
+                                                                  v
+                                                       Local LLM Analysis Engine
+                                                                  |
+                                                                  v
+                                                      Root-Cause Analysis Reports
 ```
 
-## Data Flow
+## Data Processing Pipeline
 
 ```mermaid
 flowchart TD
-    A[MySQL / REST APIs / CSV, JSON] --> B[Ingestion]
-    B --> C[Raw Storage - MinIO]
-    C --> D{Validation}
-    D -- pass --> E[Transformation]
-    D -- fail --> F[Quarantine]
-    E --> G[PostgreSQL]
-    G --> H[dbt Models]
-    H --> I[Metabase Dashboard]
-
-    G --> J[Logs, Reports, Schemas]
-    J --> K[RAG + FAISS]
-    K --> L[Local LLM]
-    L --> M[AI Assistant]
+    A["Data Sources:<br/>MySQL, REST APIs, CSV/JSON"] --> B["Ingestion Layer"]
+    B --> C["Raw Storage - MinIO"]
+    C --> D{"Data Validation"}
+    D -->|Pass| E["Transformation & Enrichment"]
+    D -->|Fail| F["Quarantine & Logging"]
+    E --> G["PostgreSQL Data Warehouse"]
+    G --> H["dbt Analytics Models"]
+    H --> I["Metabase Dashboards"]
+    
+    G --> J["Operational Logs & Reports"]
+    J --> K["Vector Embeddings - FAISS"]
+    K --> L["Local LLM Engine"]
+    L --> M["Failure Analysis & Insights"]
+    
+    F -.-> L
 ```
 
-Full diagrams are in `architecture/`.
+Detailed architecture documentation is provided in the `architecture/` directory.
 
-## Running it locally
+## Installation and Setup
 
-```bash
-git clone https://github.com/<your-username>/dataguard-ai.git
-cd dataguard-ai
-cp .env.example .env
-docker compose up -d
+### Prerequisites
+
+- Docker Desktop 4.0+
+- Java Development Kit (JDK) 17 or higher
+- Python 3.11 or higher
+- Git
+
+### Quick Start
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/<organization>/dataguard-ai.git
+   cd dataguard-ai
+   ```
+
+2. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Launch all services using Docker Compose:
+   ```bash
+   docker compose up -d
+   ```
+
+Detailed setup instructions and troubleshooting guidance are available in `docs/SETUP.md`.
+
+## Project Structure
+
+```
+backend/                 Spring Boot REST API and service layer
+data-engineering/        Python modules for ingestion, validation, transformation, and AI analysis
+api-tests/              Karate-based automated test suite
+airflow/                Apache Airflow DAG definitions
+dbt/                    dbt transformation and analytics models
+docs/                   Comprehensive documentation per module
+architecture/           System design diagrams and technical specifications
 ```
 
-Requires Docker Desktop, Java 17+, Python 3.11+.
+## Development Workflow
 
-## Structure
+Each component is designed to function independently with minimal dependencies, enabling isolated testing and development cycles:
 
-```
-backend/             Spring Boot REST API
-data-engineering/    Python ingestion, validation, transformation, AI service
-api-tests/           Karate automation suite
-airflow/             Pipeline DAGs
-dbt/                 Transformation and analytics models
-docs/                Detailed documentation per module
-```
-
----
-
-Built incrementally — each piece works and is testable on its own before the next one is added.
+1. Backend API changes are tested via the Karate automated test suite
+2. Data pipeline modifications are validated through dbt test execution
+3. Schema changes are propagated through migration validators
+4. Pipeline execution results feed into the AI analysis layer for root-cause determination

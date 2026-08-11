@@ -90,7 +90,7 @@ def normalize_status(status):
     if status == "warn":
         return "WARN"
 
-    if status == "skip":
+    if status in ("skip", "skipped"):
         return "SKIP"
 
     return status.upper() or "UNKNOWN"

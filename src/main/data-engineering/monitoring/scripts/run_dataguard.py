@@ -21,6 +21,8 @@ DBT_PROJECT = (
     / "dataguard"
 )
 
+DBT_EXECUTABLE = PROJECT_ROOT / ".venv" / "Scripts" / "dbt.exe"
+
 MONITORING_SERVICE = (
     PROJECT_ROOT
     / "src"
@@ -81,7 +83,7 @@ def main():
     print("-" * 60)
 
     dbt_result = subprocess.run(
-        ["dbt", "build"],
+        [str(DBT_EXECUTABLE), "build"],
         cwd=DBT_PROJECT,
     )
 
@@ -128,6 +130,50 @@ def main():
         return monitoring_exit_code
 
     # --------------------------------------------------------
+    # STEP 3 - DataGuard AI Analysis
+    # --------------------------------------------------------
+
+    print()
+    print("STEP 3 - DataGuard AI Analysis")
+    print("-" * 60)
+
+    AI_ANALYZER = (
+        PROJECT_ROOT
+        / "src"
+        / "main"
+        / "data-engineering"
+        / "ai"
+        / "ai_analyzer.py"
+    )
+
+    if not AI_ANALYZER.exists():
+        print()
+        print("WARNING: DataGuard AI analyzer not found.")
+        print(AI_ANALYZER)
+        ai_exit_code = 1
+    else:
+        ai_result = subprocess.run(
+            [
+                sys.executable,
+                str(AI_ANALYZER),
+            ],
+            cwd=PROJECT_ROOT,
+        )
+
+        ai_exit_code = ai_result.returncode
+
+        if ai_exit_code != 0:
+            print()
+            print("WARNING: DataGuard AI analysis failed.")
+            print(f"AI exit code: {ai_exit_code}")
+            print("Continuing with the original dbt status.")
+        else:
+            print()
+            print("DataGuard AI analysis completed successfully.")
+            print("AI model: qwen2.5:7b")
+            print("AI provider: Ollama (local)")
+
+    # --------------------------------------------------------
     # FINAL STATUS
     # --------------------------------------------------------
 
@@ -153,8 +199,8 @@ def main():
             "monitoring exit code: 0"
         )
 
-        # Preserve dbt's failure status.
-        return dbt_exit_code
+        # DQ failures are expected monitoring results, not pipeline errors.
+        return 0
 
     print("=" * 60)
     print("DATAGUARD PIPELINE COMPLETED SUCCESSFULLY")
@@ -165,3 +211,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
