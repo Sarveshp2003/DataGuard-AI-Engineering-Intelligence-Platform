@@ -20,10 +20,13 @@ def ask_ollama(prompt: str) -> str:
         method="POST",
     )
 
-    with urllib.request.urlopen(request, timeout=120) as response:
-        result = json.loads(response.read().decode("utf-8"))
-
-    return result["response"]
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        return result.get("response", "")
+    except Exception as exc:
+        # Ollama not available — return a safe placeholder so pipeline can continue
+        return f"OLLAMA_UNAVAILABLE: {str(exc)}"
 
 
 if __name__ == "__main__":
