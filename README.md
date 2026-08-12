@@ -193,12 +193,6 @@ A test report is included at `RAG_NL_SQL_TEST_REPORT.md`.
 
 ---
 
-## License and contact
-
-- License: MIT (see LICENSE)
-- Repository: https://github.com/Sarveshp2003/DataGuard-AI-Engineering-Intelligence-Platform
-- Author: Sarvesh Patel
-
 ---
 
 ## Project status
