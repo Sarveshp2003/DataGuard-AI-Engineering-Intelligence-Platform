@@ -41,19 +41,19 @@ class QueryAssistantService:
         print("=" * 60)
         
         # Initialize RAG system
-        print("\n📚 Initializing RAG system...")
+        print("\n[RAG] Initializing RAG system...")
         if not self.rag_system.build_index():
-            print("⚠️  RAG system initialization failed - will use fallback mode")
+            print("[RAG] RAG system initialization failed - will use fallback mode")
         else:
-            print("✓ RAG system ready")
+            print("[RAG] RAG system ready")
         
         # Initialize NL SQL generator
-        print("\n🤖 Initializing NL SQL generator...")
+        print("\n[NL-SQL] Initializing NL SQL generator...")
         try:
             self.nl_sql_generator = NLSQLGenerator(rag_system=self.rag_system)
-            print("✓ NL SQL generator ready")
+            print("[NL-SQL] NL SQL generator ready")
         except Exception as e:
-            print(f"✗ Failed to initialize NL SQL generator: {e}")
+            print(f"[NL-SQL] Failed to initialize NL SQL generator: {e}")
         
         # Setup Flask routes
         if self.app:
@@ -192,7 +192,7 @@ class QueryAssistantService:
                 "status": "error"
             }
         
-        print(f"\n🔍 Processing: {nl_question}")
+        print(f"\n[SEARCH] Processing: {nl_question}")
         
         try:
             result = self.nl_sql_generator.query(nl_question)
@@ -216,7 +216,7 @@ class QueryAssistantService:
             print("Flask not available - cannot start service")
             return
         
-        print(f"\n🚀 Starting Query Assistant Service on {host}:{port}")
+        print(f"\n[SERVICE] Starting Query Assistant Service on {host}:{port}")
         print("   Health check: http://localhost:9999/health")
         print("   API docs: http://localhost:9999/")
         

@@ -7,6 +7,7 @@ Natural Language to SQL Generator
 
 import re
 import json
+import sys
 from typing import Dict, List, Tuple
 from pathlib import Path
 
@@ -15,8 +16,14 @@ try:
 except ImportError:
     psycopg = None
 
-from .ollama_client import ask_ollama
-from .rag_system import RAGSystem
+# Handle both package and direct execution imports
+try:
+    from .ollama_client import ask_ollama
+    from .rag_system import RAGSystem
+except ImportError:
+    # When run directly, use absolute imports
+    from ollama_client import ask_ollama
+    from rag_system import RAGSystem
 
 
 class NLSQLGenerator:
@@ -65,9 +72,9 @@ class NLSQLGenerator:
                 self.schema_info[table_name].append(col_name)
             
             conn.close()
-            print(f"✓ Loaded schema for {len(self.schema_info)} tables")
+            print(f"[OK] Loaded schema for {len(self.schema_info)} tables")
         except Exception as e:
-            print(f"✗ Failed to load schema: {e}")
+            print(f"[ERROR] Failed to load schema: {e}")
 
     def build_prompt(self, nl_query: str) -> str:
         """Build LLM prompt with context"""
@@ -115,7 +122,7 @@ SQL Query:"""
                 sql = sql[3:].strip()
             return sql
         except Exception as e:
-            print(f"✗ Failed to generate SQL: {e}")
+            print(f"[ERROR] Failed to generate SQL: {e}")
             return ""
 
     def validate_sql(self, sql: str) -> Tuple[bool, str]:
@@ -190,7 +197,7 @@ SQL Query:"""
 
     def query(self, nl_query: str) -> Dict:
         """End-to-end: NL → SQL → Execute → Results"""
-        print(f"\n🤖 Processing query: {nl_query}")
+        print(f"\n[AI] Processing query: {nl_query}")
         
         # Generate SQL
         print("  Generating SQL...")
@@ -245,7 +252,7 @@ def main():
     print("=" * 60)
     
     # Initialize RAG
-    print("\n📚 Initializing RAG system...")
+    print("\n[DOCS] Initializing RAG system...")
     rag = RAGSystem()
     if not rag.build_index():
         print("Warning: RAG system not available")
@@ -267,7 +274,7 @@ def main():
     
     for query in queries:
         result = generator.query(query)
-        print(f"\n✓ Query: {query}")
+        print(f"\n[OK] Query: {query}")
         print(f"  SQL: {result['sql'][:80]}...")
         if result['error']:
             print(f"  Error: {result['error']}")
