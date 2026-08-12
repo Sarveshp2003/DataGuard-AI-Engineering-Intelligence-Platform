@@ -5,5 +5,7 @@ pytest
 minio
 psycopg2-binary
 dbt-postgres
-
 openai
+flask
+langchain
+faiss-cpu

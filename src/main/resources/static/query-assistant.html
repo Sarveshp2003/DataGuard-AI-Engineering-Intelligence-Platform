@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataGuard AI - Query Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            animation: slideUp 0.5s ease-in;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-card {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .sql-box {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        .result-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .result-table th {
+            padding: 12px;
+            text-align: left;
+        }
+
+        .result-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .example-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .example-item:hover {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .example-item strong {
+            display: block;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .example-item small {
+            color: #666;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 DataGuard AI Query Assistant</h1>
+            <p>Ask questions in plain English, get SQL queries</p>
+        </header>
+
+        <div class="card">
+            <div class="input-section">
+                <label for="question">Your Question:</label>
+                <div class="input-group">
+                    <input type="text" id="question" placeholder="e.g., Show me top 5 customers by order count" autocomplete="off">
+                    <button onclick="queryDatabase()">Ask</button>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <label>Example Queries:</label>
+                <div class="examples" id="examples"></div>
+            </div>
+        </div>
+
+        <div class="card results-section" id="results">
+            <h2>Query Results</h2>
+            <div id="sqlOutput"></div>
+            <div id="validationStatus"></div>
+            <div id="queryResults"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:9999";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadExamples();
+            document.getElementById("question").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") queryDatabase();
+            });
+        });
+
+        async function loadExamples() {
+            try {
+                const response = await fetch(`${API_BASE}/examples`);
+                const data = await response.json();
+                const examplesDiv = document.getElementById("examples");
+                
+                data.examples.forEach(example => {
+                    const div = document.createElement("div");
+                    div.className = "example-item";
+                    div.innerHTML = `
+                        <strong>${example.question}</strong>
+                        <small>${example.description}</small>
+                    `;
+                    div.onclick = () => {
+                        document.getElementById("question").value = example.question;
+                        queryDatabase();
+                    };
+                    examplesDiv.appendChild(div);
+                });
+            } catch (error) {
+                console.log("Examples service not available yet");
+            }
+        }
+
+        async function queryDatabase() {
+            const question = document.getElementById("question").value;
+            if (!question) {
+                alert("Please enter a question");
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                displayError(`Error: ${error.message}`);
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById("results").classList.add("active");
+
+            const sqlOutput = document.getElementById("sqlOutput");
+            if (data.sql) {
+                sqlOutput.innerHTML = `<div class="result-card"><h3>Generated SQL:</h3><div class="sql-box">${escapeHtml(data.sql)}</div></div>`;
+            }
+
+            const validationDiv = document.getElementById("validationStatus");
+            if (data.error) {
+                validationDiv.innerHTML = `<div class="error">❌ Error: ${data.error}</div>`;
+            } else {
+                validationDiv.innerHTML = `<div class="success">✅ Query executed successfully</div>`;
+            }
+
+            const resultsDiv = document.getElementById("queryResults");
+            if (data.results && data.results.length > 0) {
+                const columns = data.columns || Object.keys(data.results[0]);
+                let html = `<div class="result-card"><h3>Results (${data.row_count || data.results.length} rows)</h3>`;
+                html += "<table class='result-table'><thead><tr>";
+                columns.forEach(col => html += `<th>${escapeHtml(col)}</th>`);
+                html += "</tr></thead><tbody>";
+                data.results.slice(0, 50).forEach(row => {
+                    html += "<tr>";
+                    columns.forEach(col => html += `<td>${escapeHtml(String(row[col] || ""))}</td>`);
+                    html += "</tr>";
+                });
+                html += "</tbody></table></div>";
+                resultsDiv.innerHTML = html;
+            }
+        }
+
+        function displayError(message) {
+            document.getElementById("results").classList.add("active");
+            document.getElementById("sqlOutput").innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showLoading() {
+            document.getElementById("results").classList.add("active");
+            document.getElementById("sqlOutput").innerHTML = "<div class='loading'><div class='spinner'></div><p>Generating query...</p></div>";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
