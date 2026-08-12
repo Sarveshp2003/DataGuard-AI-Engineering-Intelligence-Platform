@@ -1,14 +1,22 @@
 ﻿import json
 import os
+import sys
 from pathlib import Path
 
 import psycopg
 
+# Handle various import scenarios: package, script, Airflow DAG
 try:
     from .ollama_client import ask_ollama
-except Exception:
-    # Allow running ai_analyzer as a script (fallback to top-level import)
-    from ollama_client import ask_ollama
+except (ImportError, ValueError):
+    try:
+        from ollama_client import ask_ollama
+    except ImportError:
+        # Add AI directory to path for Airflow DAG execution
+        ai_dir = Path(__file__).parent
+        if str(ai_dir) not in sys.path:
+            sys.path.insert(0, str(ai_dir))
+        from ollama_client import ask_ollama
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
