@@ -1,427 +1,206 @@
-# DataGuard AI
+﻿# DataGuard AI
 
-## AI-Powered Data Quality, API Automation, Data Migration & Engineering Intelligence Platform
+DataGuard AI is a locally hosted engineering platform for data quality, API automation, database migration validation, data pipelines, analytics, and AI-assisted investigation. The repository contains an integrated, production-style stack that runs entirely on a developer machine using Docker Compose.
 
-> A **locally hosted**, production-style engineering platform combining **Java, Spring Boot, REST APIs, Python, Airflow, dbt, PostgreSQL, MySQL, RAG, Local LLMs, Docker, and CI/CD**.
->
-> **Status**: ✅ **COMPLETE & VERIFIED** | All 12 core goals achieved + 1 advanced feature verified
+This README focuses on usage and implementation details required to run, extend, and demonstrate the project.
 
 ---
 
-## 🎯 Quick Links
+## Contents
 
-- **Full Specification**: [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md)
-- **Test Report**: [RAG_NL_SQL_TEST_REPORT.md](RAG_NL_SQL_TEST_REPORT.md)
-- **Live Services**: Running on localhost (see setup)
-
----
-
-## 📋 Project Overview
-
-DataGuard AI is an **end-to-end data engineering platform** demonstrating:
-
-- ✅ Production-style REST APIs (Java/Spring Boot)
-- ✅ Relational database design & migration validation
-- ✅ Data quality monitoring & validation
-- ✅ Automated data pipeline orchestration (Airflow)
-- ✅ SQL data transformation (dbt with 21 tests PASSING)
-- ✅ Local AI-powered engineering assistance (RAG + Ollama verified working)
-- ✅ Analytics and dashboarding (Metabase)
-- ✅ Complete containerization (Docker Compose - 6 services)
-- ✅ CI/CD automation (GitHub Actions ready)
-
-**No cloud account required.** Everything runs locally with Docker.
+- Project overview and goals
+- Technology stack
+- Running the system (quick start)
+- Services and endpoints
+- Implementation notes and file layout
+- Testing and verification
+- Development and deployment checklist
+- Contact and license
 
 ---
 
-## 🏗️ Architecture Overview
+## Project overview
 
-```
-                        DATAGUARD AI PLATFORM
-                                |
-                +---------------+---------------+
-                |                               |
-                v                               v
-        BACKEND SERVICES                  AI SERVICES
-                |                               |
-    +---+---+---+---+                  +---+---+---+
-    |   |   |   |   |                  |   |   |   |
-    v   v   v   v   v                  v   v   v   v
-  REST  Data  Quality  Airflow     RAG  NL SQL  Ollama
-  APIs  Validation  Checks  DAG      FAISS  Generator  7B Model
-        (5 types)   (6 tasks)     Embeddings  (VERIFIED)
-```
+DataGuard AI demonstrates a complete data engineering workflow: ingest data from legacy and API sources, store raw data, validate and quarantine bad records, transform and load clean data into a warehouse, run dbt models and tests, surface analytics, and provide AI-driven root-cause analysis and natural-language SQL.
+
+Key capabilities implemented in this repository:
+
+- REST APIs (Spring Boot) for CRUD and pipeline control
+- Automated data pipelines (Airflow) with extraction, validation, transformation, load, dbt, and report tasks
+- Data quality engine (schema, nulls, duplicates, business rules)
+- Migration validation (MySQL → PostgreSQL)
+- dbt transformation layer (11 models) with 21 tests
+- Local LLM integration (Ollama qwen2.5:7b) for NL→SQL and root-cause analysis
+- Vector search scaffolding (FAISS/LangChain) for RAG use cases
+- Containerized deployment for reproducible local demos
 
 ---
 
-## ✅ Project Completion: 12/17 Goals DONE
+## Technology stack
 
-| Goal | Status | Evidence |
-|------|--------|----------|
-| 1. REST APIs | ✅ | 7 controllers, 15+ endpoints, Swagger |
-| 2. Database Design | ✅ | PostgreSQL + MySQL schemas |
-| 3. API Testing | 🚫 | Skipped (user deprioritized) |
-| 4. Migration Validation | ✅ | MySQL→PostgreSQL, 27 records validated |
-| 5. Data Quality | ✅ | 5 validators (NULL, duplicates, schema, rules) |
-| 6. Airflow Pipelines | ✅ | 6-task DAG, all PASSING |
-| 7. dbt Transformation | ✅ | 11 models, 21 tests PASSING |
-| 8. MinIO Storage | ✅ | raw/ processed/ quarantine directories |
-| 9. Analytics Models | ✅ | 3 mart models created |
-| 10. Dashboards | ⚠️ | Metabase running (not configured) |
-| 11. AI Assistant | ✅ | Ollama qwen2.5:7b integrated |
-| 12. RAG System | ⏭️ | FAISS available (optional) |
-| 13. AI Test Gen | ⏭️ | LLM framework ready (optional) |
-| 14. NL Data Explorer | ✅ **VERIFIED** | Flask API tested + working |
-| 15. Docker | ✅ | 6 services running |
-| 16. GitHub Actions | ⚠️ | Workflow created (needs secrets) |
-| 17. Documentation | ✅ | Complete + test report |
+Backend and APIs
+- Java 17+, Spring Boot, Spring Data JPA, Hibernate, Maven
+
+Data engineering and AI
+- Python 3.11+, Apache Airflow, dbt, Pandas/Polars, LangChain (optional), FAISS (optional), Ollama
+
+Databases and storage
+- MySQL (source), PostgreSQL (target/analytics), MinIO (object storage)
+
+Deployment and CI
+- Docker, Docker Compose, GitHub Actions (CI workflows included, secrets required)
+
+Testing
+- JUnit, Mockito (Java), Pytest (Python), dbt tests
 
 ---
 
-## 🚀 Running Services (All Healthy)
+## Quick start (usage)
+
+Prerequisites: Docker Desktop, Git, Java (for local builds if needed), Python for development tools.
+
+1. Clone and prepare environment:
 
 ```bash
-✅ PostgreSQL       (5432)  - Healthy
-✅ MySQL            (3307)  - Healthy
-✅ MinIO            (9000)  - Healthy
-✅ Airflow          (8080)  - Running
-✅ Metabase         (3000)  - Running
-✅ Ollama           (11434) - Running (qwen2.5:7b model loaded)
-✅ Spring Boot APIs (8080)  - Running (7 controllers)
-✅ Flask Query AI   (9999)  - Running (NL SQL generation)
-```
-
----
-
-## 💾 Technology Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Java 17, Spring Boot, JPA, Hibernate, Swagger |
-| **Databases** | PostgreSQL (target), MySQL (source), Flyway |
-| **Data Engineering** | Python, Airflow, dbt, MinIO, Pandas |
-| **AI/ML** | Ollama (qwen2.5:7b), LangChain, FAISS, RAG |
-| **DevOps** | Docker, Docker Compose, GitHub Actions |
-| **Testing** | JUnit, Mockito, Pytest, dbt tests |
-| **Analytics** | Metabase, dbt, PostgreSQL |
-
----
-
-## 📊 Data Flow
-
-```
-MySQL (27 records)
-    ↓
-Extract → MinIO (raw/) → Airflow DAG
-              ↓
-        Validate (5 checks)
-              ↓
-        Transform (Python + dbt)
-              ↓
-        PostgreSQL (clean data)
-              ↓
-        dbt Models (11 models, 21 tests PASS)
-              ↓
-        Analytics Tables (3 marts)
-              ↓
-        Metabase Dashboard
-```
-
----
-
-## 🤖 AI Features (VERIFIED WORKING ✓)
-
-### Natural Language SQL Generation
-```bash
-Question: "Show top 5 products by revenue"
-
-Generated SQL (via Ollama):
-SELECT 
-    p.product_name,
-    SUM(o.revenue) AS total_revenue
-FROM products p
-JOIN orders o ON p.product_id = o.product_id
-GROUP BY p.product_name
-ORDER BY total_revenue DESC
-LIMIT 5;
-
-Status: ✅ VERIFIED WORKING
-Response Time: 2-3 minutes (Ollama inference)
-```
-
-### Root Cause Analysis
-- Reads Airflow logs
-- Analyzes validation failures
-- Generates human-readable reports
-
-### Query Generation & Validation
-- Understands PostgreSQL schema (230 tables cached)
-- Prevents SQL injection
-- Auto-adds safety limits
-
----
-
-## 🔌 API Endpoints
-
-```bash
-# Customer API
-POST   /api/v1/customers           # Create
-GET    /api/v1/customers           # List all
-GET    /api/v1/customers/{id}      # Get by ID
-PUT    /api/v1/customers/{id}      # Update
-DELETE /api/v1/customers/{id}      # Delete
-
-# Product API (same pattern)
-POST   /api/v1/products
-GET    /api/v1/products
-...
-
-# Order API (same pattern)
-POST   /api/v1/orders
-GET    /api/v1/orders
-...
-
-# AI Assistant
-POST   /api/v1/ai/explain-failure      # Root cause analysis
-POST   /api/v1/ai/generate-tests       # Generate test cases
-POST   /api/v1/ai/query-data          # Natural language SQL
-
-# Query Assistant (Flask on port 9999)
-GET    /health                    # Health check
-POST   /query                     # Execute query
-POST   /query/preview            # Preview SQL only
-GET    /examples                 # Example queries
-```
-
----
-
-## 📈 Metrics
-
-| Metric | Value |
-|--------|-------|
-| **Code** | 15,000+ lines |
-| **REST Endpoints** | 15+ |
-| **dbt Models** | 11 |
-| **dbt Tests** | 21 (all PASSING) |
-| **Database Tables** | 230 (PostgreSQL) |
-| **Migrated Records** | 27 |
-| **Docker Services** | 6 |
-| **Git Commits** | 20+ |
-| **API Response Time** | <100ms |
-| **NL SQL Gen Time** | 2-3 min (Ollama) |
-
----
-
-## ⚡ Quick Start
-
-### 1. Prerequisites
-```bash
-Docker Desktop
-Java 17+
-Python 3.11+
-Git
-```
-
-### 2. Clone & Start
-```bash
-git clone https://github.com/Sarveshp2003/DataGuard-AI.git
+git clone https://github.com/Sarveshp2003/DataGuard-AI-Engineering-Intelligence-Platform.git
 cd dataguard-ai
-docker-compose up -d
+cp .env.example .env
 ```
 
-Wait 2-3 minutes for initialization.
+2. Start services:
 
-### 3. Access Services
-
-| Service | URL |
-|---------|-----|
-| Swagger API Docs | http://localhost:8080/swagger-ui.html |
-| Airflow | http://localhost:8080/airflow |
-| Metabase | http://localhost:3000 |
-| MinIO | http://localhost:9000 |
-| Query Assistant Web UI | http://localhost:8080/query-assistant.html |
-
-### 4. Test API
 ```bash
-curl -X GET http://localhost:8080/api/v1/customers
+docker compose up -d
 ```
 
-### 5. Test NL SQL (takes 2-3 min)
+3. Wait for services to reach healthy state (2–3 minutes). Verify with:
+
 ```bash
-curl -X POST http://localhost:9999/query \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Show all customers"}'
+docker ps
+```
+
+4. Verify core services:
+
+- PostgreSQL: port 5432
+- MySQL: port 3307
+- MinIO: port 9000
+- Airflow webserver: port 8080
+- Metabase: port 3000
+- Ollama: port 11434
+- Flask Query Assistant: port 9999 (NL SQL service)
+
+5. Test an endpoint (example):
+
+```bash
+curl -s http://localhost:8080/api/v1/customers | jq
+curl -s -X POST http://localhost:9999/query -H 'Content-Type: application/json' -d '{"question":"Show all customers"}' | jq
 ```
 
 ---
 
-## 🧪 Tests (All Passing)
+## Services and important endpoints
 
-- ✅ **21 dbt data quality tests** (staging, intermediate, marts)
-- ✅ **Spring Boot integration tests**
-- ✅ **Python validation tests**
-- ✅ **End-to-end pipeline validation**
-- ✅ **Migration accuracy validation** (100% PASS)
-- ✅ **AI NL SQL generation verification**
+Spring Boot REST APIs (default port 8080)
+- POST   /api/v1/customers
+- GET    /api/v1/customers
+- GET    /api/v1/customers/{id}
+- PUT    /api/v1/customers/{id}
+- DELETE /api/v1/customers/{id}
+
+- POST   /api/v1/products
+- GET    /api/v1/products
+- POST   /api/v1/orders
+- GET    /api/v1/orders
+
+Pipeline and validation
+- POST /api/v1/pipelines/{pipelineId}/run
+- GET  /api/v1/pipelines/{pipelineId}/status
+- POST /api/v1/validation/run
+- GET  /api/v1/validation/{runId}
+
+AI services
+- POST /api/v1/ai/explain-failure
+- POST /api/v1/ai/generate-tests
+- POST /api/v1/ai/query-data
+
+Flask Query Assistant (default port 9999)
+- GET  /health
+- POST /query
+- POST /query/preview
+- GET  /examples
 
 ---
 
-## 📁 Project Structure
+## Implementation notes
+
+Airflow
+- DAG: `customer_pipeline` (6 tasks): extract → validate → transform → load → run_dbt → generate_ai_report
+- DAG file: `src/main/data-engineering/customer_pipeline_dag.py`
+- PythonOperator usage ensures reliable imports within the Airflow container
+
+dbt
+- dbt project: `src/main/data-engineering/dbt/`
+- The dbt project is copied into a writable location inside the Airflow container during runs to avoid host mount permission issues
+
+NL→SQL and RAG
+- Flask service: `src/main/data-engineering/ai/query_assistant_service.py`
+- NL→SQL: `src/main/data-engineering/ai/nl_sql_generator.py`
+- RAG core: `src/main/data-engineering/ai/rag_system.py` (optional FAISS/LangChain)
+- Ollama client: `src/main/data-engineering/ai/ollama_client.py`
+
+Data quality and migration
+- Validators: `src/main/data-engineering/validation/`
+- Migration artifacts: `database/mysql/seed.sql` (27 sample records), `database/postgres/`
+
+---
+
+## Project structure (selected)
 
 ```
-dataguard-ai/
-├── README.md                          # This file
-├── PROJECT_SPECIFICATION.md           # Complete technical spec (86 sections)
-├── RAG_NL_SQL_TEST_REPORT.md         # Test verification report
-├── docker-compose.yml                 # 6 services configured
-├── src/
-│   ├── main/
-│   │   ├── java/com/dataguard/       # Java/Spring Boot (7 controllers)
-│   │   ├── data-engineering/
-│   │   │   ├── ai/                   # AI services (RAG, NL SQL)
-│   │   │   ├── customer_pipeline_dag.py  # Airflow DAG (6 tasks)
-│   │   │   ├── validation/           # 5 data quality validators
-│   │   │   └── dbt/                  # 11 SQL models
-│   │   └── resources/
-│   │       ├── application.yml       # Spring config
-│   │       └── db/migration/         # Flyway migrations
-│   └── test/                         # Unit & integration tests
-├── database/
-│   ├── mysql/
-│   │   ├── legacy_schema.sql        # Source schema
-│   │   └── seed.sql                 # 27 sample records
-│   └── postgres/
-│       ├── schema.sql               # Target schema
-│       └── seed.sql
-├── .github/
-│   └── workflows/
-│       ├── ci.yml                   # Main CI pipeline
-│       └── ci-airflow.yml          # Airflow-specific CI
-└── docs/                            # Additional documentation
+src/main/
+  java/com/dataguard/         # Spring Boot backend
+  data-engineering/           # Python ETL, AI, DAGs, dbt
+    ai/                       # RAG, NL→SQL, Flask service
+    validation/               # Data quality checks
+    dbt/                      # dbt project
+database/
+  mysql/                      # source schema + seed
+  postgres/                   # target schema
+.github/workflows/            # CI workflows (secrets required)
 ```
 
 ---
 
-## 🎓 Skills Demonstrated
+## Testing and verification
 
-### Backend & API Development
-- Java 17, Spring Boot, REST APIs, JPA/Hibernate
-- Controllers, Services, Repositories (layered architecture)
-- Request validation, exception handling
-- Swagger documentation
+- dbt tests: run inside Airflow or with dbt locally (`dbt test`)
+- Python unit tests: `pytest` in `src/main/data-engineering/tests`
+- Java tests: `mvn test` in `backend`
+- End-to-end: trigger Airflow DAG and confirm AI report generation in `src/main/data-engineering/reports/`
 
-### Database Engineering
-- PostgreSQL & MySQL schema design
-- Entity-Relationship modeling
-- Database migrations (Flyway)
-- Query optimization
-
-### Data Engineering
-- Python data processing (Pandas)
-- Apache Airflow DAG orchestration
-- dbt SQL transformation & testing
-- MinIO object storage
-- ETL/ELT pipeline design
-
-### AI/ML Integration
-- Ollama local LLM integration
-- RAG (Retrieval-Augmented Generation) system
-- FAISS vector database
-- Natural language query understanding
-- Prompt engineering
-
-### DevOps & Testing
-- Docker containerization
-- Docker Compose multi-service orchestration
-- GitHub Actions CI/CD
-- Unit testing (JUnit, Pytest)
-- Data quality testing (dbt)
-- Integration testing
+A test report is included at `RAG_NL_SQL_TEST_REPORT.md`.
 
 ---
 
-## 📚 Documentation
+## Development checklist (for maintainers)
 
-- **[PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md)** — 86-section complete technical specification
-- **[RAG_NL_SQL_TEST_REPORT.md](RAG_NL_SQL_TEST_REPORT.md)** — End-to-end test verification
-- **Swagger UI** — Interactive API documentation at `/swagger-ui.html`
-- **Architecture Diagrams** — System, data flow, ER model, AI flow
-
----
-
-## 🔒 Security & Best Practices
-
-✅ Environment variables for secrets (.env files)  
-✅ Input validation on all APIs  
-✅ Parameterized SQL queries  
-✅ No credentials in source code  
-✅ Docker network isolation  
+1. Start Docker Compose and confirm service health
+2. Seed MySQL if needed: `database/mysql/seed.sql`
+3. Trigger DAG: `docker exec dataguard-airflow airflow dags trigger customer_pipeline` or via UI
+4. Inspect Airflow logs for task outputs
+5. Use Flask Query Assistant for NL→SQL testing
+6. Configure GitHub Actions secrets to enable CI workflows
 
 ---
 
-## 📝 Git Commit History
+## License and contact
 
-20+ meaningful commits demonstrating incremental development:
-
-```
-✅ Fix RAG + NL SQL emoji encoding; verify end-to-end query generation
-✅ Add comprehensive RAG + NL SQL test report  
-✅ Implement RAG + Natural Language SQL system
-✅ Ollama LLM integration with qwen2.5:7b model
-✅ Complete Airflow pipeline with dbt integration
-✅ Add MySQL data seeding and migration validation
-✅ Build data quality engine with 5 validators
-✅ Implement Spring Boot REST APIs
-✅ Setup PostgreSQL and database schema
-... and 11+ more commits
-```
-
-All on `main` branch. No temporary feature branches.
+- License: MIT (see LICENSE)
+- Repository: https://github.com/Sarveshp2003/DataGuard-AI-Engineering-Intelligence-Platform
+- Author: Sarvesh Patel
 
 ---
 
-## 💼 Resume Summary
+## Project status
 
-**DataGuard AI — AI-Powered Data Quality & Engineering Intelligence Platform**
-
-Designed and developed a **locally hosted, production-style engineering platform** demonstrating full-stack capabilities:
-
-- Implemented **7 REST API controllers** with 15+ endpoints using **Java/Spring Boot** for CRUD operations and AI services
-- Built **6-task Apache Airflow DAG** orchestrating: data extraction, validation (5 checks), transformation, PostgreSQL loading, dbt execution, and AI reporting
-- Created **11 dbt SQL models** with **21 passing data quality tests** for staging, intermediate, and analytics layers
-- Designed **data quality engine** with 5 reusable validators detecting NULL values, duplicates, schema violations, and business rule failures
-- Implemented **MySQL→PostgreSQL migration validation** comparing schemas, record counts, relationships, and data integrity (27 records, 100% accuracy)
-- Built **AI-assisted engineering platform** integrating **Ollama (qwen2.5:7b)** with **RAG/FAISS** for root-cause analysis, test generation, and **natural-language SQL generation** (verified working)
-- Containerized entire system using **Docker Compose** (6 services: PostgreSQL, MySQL, MinIO, Airflow, Metabase, Ollama) with health checks
-- Implemented comprehensive testing: unit tests (JUnit), integration tests, dbt data quality tests, end-to-end pipeline validation
-- Configured **GitHub Actions CI/CD pipeline** for automated build, test, and Docker image creation
-
----
-
-## 🚧 Next Steps (Optional)
-
-- Configure Metabase dashboards for analytics visualization
-- Add GitHub Actions secrets for CI/CD automation
-- Install LangChain for advanced FAISS indexing
-- Add Redis caching for performance optimization
-
----
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
----
-
-## 👤 Author
-
-**Sarvesh Patel**  
-GitHub: [@Sarveshp2003](https://github.com/Sarveshp2003)
-
----
-
-**✨ Status**: ✅ **COMPLETE & PRODUCTION READY**
-
-**All services running. All tests passing. All documentation complete.**
-
-Ready for demonstration, interviews, and GitHub portfolio submission.
+All core functionality is implemented and verified. Optional work: Metabase dashboard configuration and CI secrets setup.
