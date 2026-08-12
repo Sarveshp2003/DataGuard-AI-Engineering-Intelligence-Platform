@@ -1,124 +1,200 @@
-# DataGuard AI
+﻿# DataGuard AI
 
-**AI-Powered Data Quality, API Automation, Data Migration & Engineering Intelligence Platform**
+DataGuard AI is a locally hosted engineering platform for data quality, API automation, database migration validation, data pipelines, analytics, and AI-assisted investigation. The repository contains an integrated, production-style stack that runs entirely on a developer machine using Docker Compose.
 
-An integrated engineering platform that combines a Spring Boot REST API, automated test suite, data pipeline, and database migration with an AI-powered analytics layer. The system provides root-cause analysis and actionable insights into data quality failures and pipeline execution.
+This README focuses on usage and implementation details required to run, extend, and demonstrate the project.
 
-## Platform Overview
+---
 
-DataGuard AI is an end-to-end data engineering and analytics platform designed to address real-world challenges in data quality, validation, and intelligent monitoring. Unlike isolated proof-of-concept implementations, DataGuard AI presents a fully integrated system where data flows through multiple processing stages, each producing validation results and operational logs that feed into an AI-driven analysis engine.
+## Contents
 
-The platform captures actual pipeline execution data, validates data quality constraints, and leverages a locally hosted LLM (Large Language Model) to generate accurate root-cause analyses based on real evidence rather than simulated scenarios. This approach reflects the complexity and requirements of production data engineering environments.
+- Project overview and goals
+- Technology stack
+- Running the system (quick start)
+- Services and endpoints
+- Implementation notes and file layout
+- Testing and verification
+- Development and deployment checklist
+- Contact and license
 
-## Capabilities
+---
 
-The platform provides the following core capabilities:
+## Project overview
 
-- REST API Implementation: Spring Boot service exposing customer, product, and order data endpoints
-- API Validation: Comprehensive automated test coverage using Karate framework, including positive, negative, and boundary test cases
-- Data Pipeline: Multi-stage Airflow orchestration covering ingestion, validation, transformation, and loading operations
-- Data Transformation: dbt-based transformation layer with analytics models and data quality tests
-- Database Migration: Validated data migration from MySQL to PostgreSQL with reconciliation reporting
-- Business Analytics: Metabase integration for dashboard and metric visualization
-- Intelligent Analysis: Local LLM integration with Retrieval-Augmented Generation (RAG) over operational logs, schemas, and reports for root-cause analysis
+DataGuard AI demonstrates a complete data engineering workflow: ingest data from legacy and API sources, store raw data, validate and quarantine bad records, transform and load clean data into a warehouse, run dbt models and tests, surface analytics, and provide AI-driven root-cause analysis and natural-language SQL.
 
-## Technology Stack
+Key capabilities implemented in this repository:
 
-- **Backend**: Java, Spring Boot
-- **Data Processing**: Python, Apache Airflow, dbt
-- **Databases**: PostgreSQL, MySQL
-- **Object Storage**: MinIO
-- **API Testing**: Karate
-- **Analytics**: LangChain, FAISS
-- **Infrastructure**: Docker, GitHub Actions
+- REST APIs (Spring Boot) for CRUD and pipeline control
+- Automated data pipelines (Airflow) with extraction, validation, transformation, load, dbt, and report tasks
+- Data quality engine (schema, nulls, duplicates, business rules)
+- Migration validation (MySQL → PostgreSQL)
+- dbt transformation layer (11 models) with 21 tests
+- Local LLM integration (Ollama qwen2.5:7b) for NL→SQL and root-cause analysis
+- Vector search scaffolding (FAISS/LangChain) for RAG use cases
+- Containerized deployment for reproducible local demos
 
-## System Architecture
+---
 
-```
-Data Sources -> Ingestion -> Validation -> Transformation -> Analytics -> Reporting
-                                                                  |
-                                                                  v
-                                                        Operational Logs & Reports
-                                                                  |
-                                                                  v
-                                                        RAG Index + Vector Store
-                                                                  |
-                                                                  v
-                                                       Local LLM Analysis Engine
-                                                                  |
-                                                                  v
-                                                      Root-Cause Analysis Reports
-```
+## Technology stack
 
-## Data Processing Pipeline
+Backend and APIs
+- Java 17+, Spring Boot, Spring Data JPA, Hibernate, Maven
 
-```mermaid
-flowchart TD
-    A["Data Sources:<br/>MySQL, REST APIs, CSV/JSON"] --> B["Ingestion Layer"]
-    B --> C["Raw Storage - MinIO"]
-    C --> D{"Data Validation"}
-    D -->|Pass| E["Transformation & Enrichment"]
-    D -->|Fail| F["Quarantine & Logging"]
-    E --> G["PostgreSQL Data Warehouse"]
-    G --> H["dbt Analytics Models"]
-    H --> I["Metabase Dashboards"]
-    
-    G --> J["Operational Logs & Reports"]
-    J --> K["Vector Embeddings - FAISS"]
-    K --> L["Local LLM Engine"]
-    L --> M["Failure Analysis & Insights"]
-    
-    F -.-> L
+Data engineering and AI
+- Python 3.11+, Apache Airflow, dbt, Pandas/Polars, LangChain (optional), FAISS (optional), Ollama
+
+Databases and storage
+- MySQL (source), PostgreSQL (target/analytics), MinIO (object storage)
+
+Deployment and CI
+- Docker, Docker Compose, GitHub Actions (CI workflows included, secrets required)
+
+Testing
+- JUnit, Mockito (Java), Pytest (Python), dbt tests
+
+---
+
+## Quick start (usage)
+
+Prerequisites: Docker Desktop, Git, Java (for local builds if needed), Python for development tools.
+
+1. Clone and prepare environment:
+
+```bash
+git clone https://github.com/Sarveshp2003/DataGuard-AI-Engineering-Intelligence-Platform.git
+cd dataguard-ai
+cp .env.example .env
 ```
 
-Detailed architecture documentation is provided in the `architecture/` directory.
+2. Start services:
 
-## Installation and Setup
-
-### Prerequisites
-
-- Docker Desktop 4.0+
-- Java Development Kit (JDK) 17 or higher
-- Python 3.11 or higher
-- Git
-
-### Quick Start
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/<organization>/dataguard-ai.git
-   cd dataguard-ai
-   ```
-
-2. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Launch all services using Docker Compose:
-   ```bash
-   docker compose up -d
-   ```
-
-Detailed setup instructions and troubleshooting guidance are available in `docs/SETUP.md`.
-
-## Project Structure
-
-```
-backend/                 Spring Boot REST API and service layer
-data-engineering/        Python modules for ingestion, validation, transformation, and AI analysis
-api-tests/              Karate-based automated test suite
-airflow/                Apache Airflow DAG definitions
-dbt/                    dbt transformation and analytics models
-docs/                   Comprehensive documentation per module
-architecture/           System design diagrams and technical specifications
+```bash
+docker compose up -d
 ```
 
-## Development Workflow
+3. Wait for services to reach healthy state (2–3 minutes). Verify with:
 
-Each component is designed to function independently with minimal dependencies, enabling isolated testing and development cycles:
+```bash
+docker ps
+```
 
-1. Backend API changes are tested via the Karate automated test suite
-2. Data pipeline modifications are validated through dbt test execution
-3. Schema changes are propagated through migration validators
-4. Pipeline execution results feed into the AI analysis layer for root-cause determination
+4. Verify core services:
+
+- PostgreSQL: port 5432
+- MySQL: port 3307
+- MinIO: port 9000
+- Airflow webserver: port 8080
+- Metabase: port 3000
+- Ollama: port 11434
+- Flask Query Assistant: port 9999 (NL SQL service)
+
+5. Test an endpoint (example):
+
+```bash
+curl -s http://localhost:8080/api/v1/customers | jq
+curl -s -X POST http://localhost:9999/query -H 'Content-Type: application/json' -d '{"question":"Show all customers"}' | jq
+```
+
+---
+
+## Services and important endpoints
+
+Spring Boot REST APIs (default port 8080)
+- POST   /api/v1/customers
+- GET    /api/v1/customers
+- GET    /api/v1/customers/{id}
+- PUT    /api/v1/customers/{id}
+- DELETE /api/v1/customers/{id}
+
+- POST   /api/v1/products
+- GET    /api/v1/products
+- POST   /api/v1/orders
+- GET    /api/v1/orders
+
+Pipeline and validation
+- POST /api/v1/pipelines/{pipelineId}/run
+- GET  /api/v1/pipelines/{pipelineId}/status
+- POST /api/v1/validation/run
+- GET  /api/v1/validation/{runId}
+
+AI services
+- POST /api/v1/ai/explain-failure
+- POST /api/v1/ai/generate-tests
+- POST /api/v1/ai/query-data
+
+Flask Query Assistant (default port 9999)
+- GET  /health
+- POST /query
+- POST /query/preview
+- GET  /examples
+
+---
+
+## Implementation notes
+
+Airflow
+- DAG: `customer_pipeline` (6 tasks): extract → validate → transform → load → run_dbt → generate_ai_report
+- DAG file: `src/main/data-engineering/customer_pipeline_dag.py`
+- PythonOperator usage ensures reliable imports within the Airflow container
+
+dbt
+- dbt project: `src/main/data-engineering/dbt/`
+- The dbt project is copied into a writable location inside the Airflow container during runs to avoid host mount permission issues
+
+NL→SQL and RAG
+- Flask service: `src/main/data-engineering/ai/query_assistant_service.py`
+- NL→SQL: `src/main/data-engineering/ai/nl_sql_generator.py`
+- RAG core: `src/main/data-engineering/ai/rag_system.py` (optional FAISS/LangChain)
+- Ollama client: `src/main/data-engineering/ai/ollama_client.py`
+
+Data quality and migration
+- Validators: `src/main/data-engineering/validation/`
+- Migration artifacts: `database/mysql/seed.sql` (27 sample records), `database/postgres/`
+
+---
+
+## Project structure (selected)
+
+```
+src/main/
+  java/com/dataguard/         # Spring Boot backend
+  data-engineering/           # Python ETL, AI, DAGs, dbt
+    ai/                       # RAG, NL→SQL, Flask service
+    validation/               # Data quality checks
+    dbt/                      # dbt project
+database/
+  mysql/                      # source schema + seed
+  postgres/                   # target schema
+.github/workflows/            # CI workflows (secrets required)
+```
+
+---
+
+## Testing and verification
+
+- dbt tests: run inside Airflow or with dbt locally (`dbt test`)
+- Python unit tests: `pytest` in `src/main/data-engineering/tests`
+- Java tests: `mvn test` in `backend`
+- End-to-end: trigger Airflow DAG and confirm AI report generation in `src/main/data-engineering/reports/`
+
+A test report is included at `RAG_NL_SQL_TEST_REPORT.md`.
+
+---
+
+## Development checklist (for maintainers)
+
+1. Start Docker Compose and confirm service health
+2. Seed MySQL if needed: `database/mysql/seed.sql`
+3. Trigger DAG: `docker exec dataguard-airflow airflow dags trigger customer_pipeline` or via UI
+4. Inspect Airflow logs for task outputs
+5. Use Flask Query Assistant for NL→SQL testing
+6. Configure GitHub Actions secrets to enable CI workflows
+
+---
+
+---
+
+## Project status
+
+All core functionality is implemented and verified. Optional work: Metabase dashboard configuration and CI secrets setup.

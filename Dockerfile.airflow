@@ -1,0 +1,42 @@
+FROM apache/airflow:2.6.3
+
+USER root
+
+# Install system dependencies needed to build Python packages and dbt
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    default-libmysqlclient-dev \
+    libpq-dev \
+    libssl-dev \
+    libffi-dev \
+    gcc \
+    git \
+    rsync \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy data-engineering project into image
+COPY src/main/data-engineering /opt/project
+RUN chown -R airflow: /opt/project
+
+# Create writable locations for dbt logs and profiles
+RUN mkdir -p /opt/airflow/dbt_logs /home/airflow/.dbt \
+    && chown -R airflow: /opt/airflow/dbt_logs /home/airflow/.dbt /opt/project
+
+USER airflow
+
+ENV PYTHONPATH=/opt/project:/opt/airflow/dags
+ENV PATH=/home/airflow/.local/bin:$PATH
+ENV DBT_LOG_PATH=/opt/airflow/dbt_logs
+ENV DBT_PROFILES_DIR=/home/airflow/.dbt
+
+# Install python deps and dbt as airflow user
+RUN python -m pip install --upgrade pip setuptools wheel && \
+    if [ -f /opt/project/requirements.txt ]; then python -m pip install --user -r /opt/project/requirements.txt; fi && \
+    python -m pip install --user dbt-postgres==1.5.0 && \
+    python -m pip install --user -r /opt/project/requirements.txt || true
+
+# Ensure permissions for installed packages and writable dirs
+USER root
+RUN chown -R airflow: /home/airflow/.local /opt/airflow/dbt_logs /home/airflow/.dbt /opt/project
+
+USER airflow

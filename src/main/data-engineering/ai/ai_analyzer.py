@@ -1,10 +1,22 @@
 ﻿import json
 import os
+import sys
 from pathlib import Path
 
 import psycopg
 
-from ollama_client import ask_ollama
+# Handle various import scenarios: package, script, Airflow DAG
+try:
+    from .ollama_client import ask_ollama
+except (ImportError, ValueError):
+    try:
+        from ollama_client import ask_ollama
+    except ImportError:
+        # Add AI directory to path for Airflow DAG execution
+        ai_dir = Path(__file__).parent
+        if str(ai_dir) not in sys.path:
+            sys.path.insert(0, str(ai_dir))
+        from ollama_client import ask_ollama
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -24,7 +36,8 @@ DBT_RESULTS = (
     / "run_results.json"
 )
 
-AI_REPORT = (
+# Prefer project reports path when writable, otherwise use /tmp
+_candidate_report = (
     PROJECT_ROOT
     / "src"
     / "main"
@@ -33,6 +46,10 @@ AI_REPORT = (
     / "ai"
     / "latest_dq_analysis.md"
 )
+if _candidate_report.parent.exists() and os.access(str(_candidate_report.parent), os.W_OK):
+    AI_REPORT = _candidate_report
+else:
+    AI_REPORT = Path(os.getenv("DATAGUARD_AI_REPORT", "/tmp/latest_dq_analysis.md"))
 
 
 DB_HOST = os.getenv("DATAGUARD_DB_HOST", "localhost")
@@ -43,13 +60,21 @@ DB_PASSWORD = os.getenv("DATAGUARD_DB_PASSWORD", "dataguard123")
 
 
 def load_results():
-    if not DBT_RESULTS.exists():
-        raise FileNotFoundError(
-            f"dbt run_results.json not found: {DBT_RESULTS}"
-        )
+    # Try the canonical path first, then fallback to known alternate locations
+    candidates = [
+        DBT_RESULTS,
+        Path('/opt/airflow/dags') / 'dbt' / 'dataguard' / 'target' / 'run_results.json',
+        Path('/opt/project') / 'src' / 'main' / 'data-engineering' / 'dbt' / 'dataguard' / 'target' / 'run_results.json',
+    ]
 
-    with DBT_RESULTS.open("r", encoding="utf-8") as file:
-        return json.load(file)
+    for path in candidates:
+        if path and path.exists():
+            with path.open('r', encoding='utf-8') as file:
+                return json.load(file)
+
+    raise FileNotFoundError(
+        f"dbt run_results.json not found in candidates: {candidates}"
+    )
 
 
 def extract_failures(data):
